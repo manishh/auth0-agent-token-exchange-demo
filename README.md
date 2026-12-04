@@ -111,7 +111,7 @@ RESULT: ALL 11 CHECKS PASSED
 
 ## ⚠️ Demo-only shortcuts
 
-- The Password grant stands in for a real user login. Do not use it in production.
+- The Password grant stands in for a real user login. Auth0 does not recommend it for real applications, so avoid it in production and use a flow such as the [Device Authorization Flow](https://auth0.com/docs/get-started/authentication-and-authorization-flow/device-authorization-flow) instead.
 - Delete the test user when you finish, and keep `.env` out of version control (The `.gitignore` file ensures this).
 
 ---
