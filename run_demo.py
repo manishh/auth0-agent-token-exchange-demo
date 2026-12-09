@@ -38,8 +38,8 @@ def main():
         parent_token = get_parent_token()
     except RuntimeError as err:
         check("parent token obtained", False, str(err))
-        print("\nRESULT: stopped early. Check the password grant, default directory,")
-        print("and the test user's credentials in .env.")
+        print("\nRESULT: stopped early. Check that the callback URL (REDIRECT_URI) is listed")
+        print("under the app's Allowed Callback URLs and that you finished the browser login.")
         sys.exit(1)
 
     parent = verify_claims(parent_token, config.PARENT_API)

@@ -52,7 +52,7 @@ The script prints PASS or FAIL for 11 checks and exits with an error code if any
 
 | Step | Checks |
 |------|--------|
-| 1. Parent token | Audience is the Research Agent API, and all three scopes are present |
+| 1. Parent token | You log in through the browser. Audience is the Research Agent API, and all three scopes are present |
 | 2. Exchange | The exchange succeeds. The new token has the Search Sub-Agent audience, only `search:web`, a shorter lifetime, an `act` claim naming the parent, and no refresh token |
 | 3. Denials | Asking for `email:read`, asking for the wrong audience, and sending a tampered token are all refused |
 
@@ -81,7 +81,8 @@ You need an Auth0 tenant with Custom Token Exchange available. Check your plan, 
 2. **A test user and role:** The role holds all three Research Agent permissions and `search:web` from the Search Sub-Agent API.
 3. **A "Parent Agent" application:** Create a first-party Regular Web Application.
    - Turn on Custom Token Exchange and enable the database connection.
-   - Turn on the Password grant (demo only) and set the tenant's Default Directory.
+   - Under Advanced Settings > Grant Types, leave only Authorization Code enabled.
+   - Add `http://localhost:8080/callback` to Allowed Callback URLs (or the value you set as `REDIRECT_URI` in `.env`).
    - Under API Access, authorize both APIs with their permissions (all three for the Research Agent API, `search:web` for the Search Sub-Agent API).
 4. **A Token Exchange Profile.** Create it under Authentication > Custom Token Exchange, with a subject token type such as `https://research-agent.example.com/parent-token`.
 5. **The Action under Custom Token Exchange:** Paste `auth0_action/custom_token_exchange_action.js`, add the dependencies and the `PARENT_CLIENT_ID` secret listed in its header, replace the placeholders, deploy, and attach it to the profile.
@@ -96,6 +97,8 @@ cp .env.example .env             # then fill in your values
 python run_demo.py
 ```
 
+The script opens your browser. Log in as the test user and approve the request, and the script continues on its own. If the browser does not open, copy the URL the script prints. It waits 2 minutes for the login.
+
 A successful run prints this at the end:
 
 ```
@@ -105,13 +108,15 @@ RESULT: ALL 11 CHECKS PASSED
 ## Troubleshooting
 
 - **"Client is not authorized to access resource server."** Authorize the app for that API under API Access.
+- **"Callback URL mismatch" on the Auth0 login page.** The `REDIRECT_URI` in `.env` is not listed under the app's Allowed Callback URLs. The two must match exactly.
+- **The browser cannot connect after login, or the script times out.** Port 8080 may be in use, or `localhost` may resolve to IPv6 while the script listens on `127.0.0.1`. Use `http://127.0.0.1:8080/callback` in both Auth0 and `.env`.
 - **HTTP 500 "server_error".** The Action code has an error. Re-check the pasted code and redeploy.
 - **Any other exchange failure.** Open *Monitoring > Logs* in the Auth0 Dashboard and look for `fecte` entries.
 - **Lifetime check fails.** Lower the token expiration on the Search Sub-Agent API.
 
-## ⚠️ Demo-only shortcuts
+## ⚠️ Demo notes
 
-- The Password grant stands in for a real user login. Auth0 does not recommend it for real applications, so avoid it in production and use a flow such as the [Device Authorization Flow](https://auth0.com/docs/get-started/authentication-and-authorization-flow/device-authorization-flow) instead.
+- The login runs from a script, using the Authorization Code flow with PKCE and a temporary local web server to receive the redirect. A real agent would use its own sign-in page or backend callback.
 - Delete the test user when you finish, and keep `.env` out of version control (The `.gitignore` file ensures this).
 
 ---
