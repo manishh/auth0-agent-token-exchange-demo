@@ -116,7 +116,7 @@ RESULT: ALL 11 CHECKS PASSED
 
 ## ⚠️ Demo notes
 
-- The login runs from a script, using the Authorization Code flow with PKCE and a temporary local web server to receive the redirect. A real agent would use its own sign-in page or backend callback.
+- The login runs from a script, using the Authorization Code flow with PKCE and a temporary local web server to receive the redirect. A real agent may use a different approach (such as, Device Authorization Flow or something else) based on its own architecture and requirements.
 - Delete the test user when you finish, and keep `.env` out of version control (The `.gitignore` file ensures this).
 
 ---
